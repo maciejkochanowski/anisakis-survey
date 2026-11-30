@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anisakis survey planner</title>
+<meta name="description" content="The market survey of Kochanowski et al. (2020) unit by unit, with tools to plan a survey of Anisakis simplex proteins in seafood products and to compare its results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a survey notebook for a food-control laboratory: counts first, exact and quiet
+   IDEA every tested product is one dot, filled when Anisakis proteins were detected
+   COLOUR white ground, near-black ink, greys, one accent: the 450 nm blue of the protocol's calculators
+   TYPE IBM Plex Sans throughout, tabular figures in tables and on axes
+   LAYOUT inputs left, live result right; one column below 860px */
+:root{color-scheme:light;--bg:#ffffff;--ink:#151515;--mute:#5d6166;--line:#dcdcd8;--grid:#e8e8e4;--panel:#f4f4f2;--acc:#1f4fd8;--accSoft:#e5ecfc;--ring:#858a90;--bad:#a8261b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111315;--ink:#ececea;--mute:#a4a8ad;--line:#30343a;--grid:#25292e;--panel:#1a1d21;--acc:#7ea2ff;--accSoft:#1d2b4f;--ring:#7b8189;--bad:#ff8f84}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111315;--ink:#ececea;--mute:#a4a8ad;--line:#30343a;--grid:#25292e;--panel:#1a1d21;--acc:#7ea2ff;--accSoft:#1d2b4f;--ring:#7b8189;--bad:#ff8f84}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+a{color:var(--acc)}
+header{border-bottom:1px solid var(--line);padding:22px 0 0}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 16px;max-width:72ch;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px 8px 0 0;color:var(--mute);text-decoration:none;font-weight:500;border:1px solid transparent;border-bottom:0}
+nav a[aria-selected=true]{color:var(--ink);background:var(--bg);border-color:var(--line);margin-bottom:-1px;font-weight:600}
+nav a:focus-visible,button:focus-visible,summary:focus-visible,.urow:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section{padding:24px 0 48px}
+section[hidden]{display:none}
+h2{font-size:18px;margin:0 0 10px;font-weight:600;text-wrap:balance}
+h3{font-size:15px;margin:22px 0 6px;font-weight:600}
+
+/* headline figures */
+.big{display:flex;flex-wrap:wrap;gap:14px 40px;margin:0 0 14px}
+.big div{display:flex;flex-direction:column}
+.big b{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.big span{font-size:13px;color:var(--mute)}
+.big .acc b{color:var(--acc)}
+.big .bad b{color:var(--bad);font-size:clamp(24px,3.2vw,34px);white-space:normal}
+.lead{max-width:76ch;margin:0 0 18px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0;max-width:86ch}
+.warn{border-left:3px solid var(--bad);padding:6px 10px;margin:10px 0;font-size:14px;max-width:86ch}
+.ok{border-left:3px solid var(--acc);padding:6px 10px;margin:10px 0 16px;font-size:14px;max-width:86ch}
+
+/* controls */
+.bar{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 14px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.seg>span{font-size:13px;color:var(--mute)}
+.seg>div{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;font-weight:500;min-height:38px;padding:0 13px;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:disabled{color:var(--mute);cursor:not-allowed;opacity:.6}
+.seg button:focus-visible{outline-offset:-2px}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.msg{font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--mute);margin:0 0 10px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend .ln{display:inline-block;width:26px;height:2px;background:var(--ink);position:relative}
+.legend .ln::after{content:"";position:absolute;left:8px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.legend .rf{display:inline-block;width:2px;height:14px;background:var(--mute);opacity:.55}
+
+/* unit chart: one row per product or group */
+.uchart{--dotw:150px}
+.uchart.wide{--dotw:300px}
+.uchart.nodots .udots{display:none}
+.uhead,.urow{display:grid;grid-template-columns:minmax(190px,1fr) var(--dotw) 50px minmax(170px,300px) 138px;gap:0 18px;align-items:center;padding:7px 8px}
+.uchart.nodots .uhead,.uchart.nodots .urow{grid-template-columns:minmax(190px,1fr) 60px minmax(170px,340px) 138px}
+.uchart.compact{--dotw:132px}
+.uchart.compact .uhead,.uchart.compact .urow{grid-template-columns:minmax(110px,1fr) var(--dotw) 46px minmax(140px,1.3fr) 126px;gap:0 12px}
+.uchart.compact.nodots .uhead,.uchart.compact.nodots .urow{grid-template-columns:minmax(110px,1fr) 52px minmax(140px,1.5fr) 126px}
+.uchart.compact .uval{font-size:13.5px}
+.uhead{font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:5px;align-items:end}
+.urow{--rowbg:var(--bg);border-bottom:1px solid var(--grid);background:var(--rowbg);cursor:default}
+.urow:hover,.urow:focus-visible{--rowbg:var(--panel)}
+.urow.ref .uname,.urow.pool .uname{font-weight:600}
+.urow.ref{--rowbg:var(--panel)}
+.uname{font-size:14.5px;line-height:1.3}
+.uname span{display:block;font-size:12px;color:var(--mute)}
+.udots{display:flex;flex-wrap:wrap;gap:3px}
+.d{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ring)}
+.d.on{background:var(--acc);border-color:var(--acc)}
+.ucount{font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+.ucount b{color:var(--ink);font-weight:600}
+.uplot{position:relative;height:24px;border-left:1px solid var(--grid);border-right:1px solid var(--grid)}
+.uax{border:0;height:16px}
+.uax span{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+.uax span:first-child{transform:none}
+.uax span:last-child{transform:translateX(-100%)}
+.ci{position:absolute;top:11px;height:2px;background:var(--ink)}
+.ci.open::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--ink);border-right:0}
+.pt{position:absolute;top:7px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--rowbg)}
+.refl{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--mute);opacity:.45}
+.uval{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.uval b{font-weight:600}
+.uval span{color:var(--mute);margin-left:2px}
+.uval .na{margin:0}
+#tip{position:fixed;z-index:20;max-width:330px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45;pointer-events:none;box-shadow:0 6px 24px rgb(0 0 0 / .18)}
+#tip b{display:block;font-weight:600;margin-bottom:2px}
+#tip[hidden]{display:none}
+
+/* inputs left, result right */
+.grid{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:36px;align-items:start}
+.inputs{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 4px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+input[type=number],input[type=text],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px}
+textarea{min-height:170px;font-size:14px;font-variant-numeric:tabular-nums;resize:vertical;white-space:pre;overflow-x:auto}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:14px}
+.check input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--acc)}
+.goal{display:grid;gap:6px;margin:0 0 6px}
+.goal button{display:block;text-align:left;min-height:0;padding:9px 12px;background:var(--bg);color:var(--ink);border-color:var(--line);font-weight:400}
+.goal button b{display:block;font-weight:600;font-size:15px}
+.goal button span{display:block;font-size:13px;color:var(--mute)}
+.goal button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.goal button[aria-pressed=true] b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-left:8px;vertical-align:1px}
+fieldset{border:0;padding:0;margin:0}
+fieldset[hidden]{display:none}
+
+/* line charts */
+.fig{margin:4px 0 6px}
+.fig svg{display:block;max-width:100%;touch-action:pan-y}
+.fig text{font:12px "IBM Plex Sans",system-ui,sans-serif;fill:var(--mute);font-variant-numeric:tabular-nums}
+.fig text.lab{fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.fig .g{stroke:var(--grid);stroke-width:1}
+.fig .base{stroke:var(--line);stroke-width:1}
+.fig .ln{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.fig .wash{fill:var(--acc);opacity:.1}
+.fig .tg{stroke:var(--ink);stroke-width:1;opacity:.7}
+.fig .drop{stroke:var(--acc);stroke-width:1}
+.fig .mk{fill:var(--acc);stroke:var(--bg);stroke-width:2}
+.fig .cross{stroke:var(--mute);stroke-width:1}
+
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pool td,tr.ref td{font-weight:600}
+#rs-table td:first-child{min-width:150px}
+td small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.tight{width:auto;min-width:min(100%,460px)}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);margin:0 4px 0 2px;flex:none}
+details[open] summary::before{transform:rotate(45deg)}
+
+/* method */
+.prose{max-width:76ch}
+.prose p,.prose li{font-size:15px}
+.prose ul{padding-left:20px;margin:6px 0}
+.prose li{margin:4px 0}
+.prose h2{margin-top:30px}
+.prose h2:first-child{margin-top:0}
+.eq{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:13.5px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:16px 0 32px;font-size:13px;color:var(--mute)}
+footer p{margin:0 0 6px;max-width:100ch}
+.printonly{display:none}
+
+@media (max-width:980px){
+  .uchart.wide{--dotw:200px}
+}
+@media (max-width:860px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .uhead{display:none}
+  .uchart .urow,.uchart.compact .urow,.uchart.compact.nodots .urow,.uchart.nodots .urow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name name" "dots count" "plot val";gap:6px 14px;padding:10px 4px}
+  .uchart.nodots .urow,.uchart.compact.nodots .urow{grid-template-areas:"name count" "plot val"}
+  .uname{grid-area:name}.udots{grid-area:dots}.ucount{grid-area:count}.uplot{grid-area:plot}.uval{grid-area:val;text-align:right}
+  .uval span{display:block;margin-left:0}
+  .axnote{display:block}
+}
+@media (min-width:861px){.axnote{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  :root{color-scheme:light;--bg:#fff;--ink:#000;--mute:#444;--line:#bbb;--grid:#ddd;--panel:#fff;--acc:#1f4fd8;--accSoft:#fff;--ring:#666}
+  header nav,.btns,.inputs .goal,#tip,details:not([open]){display:none!important}
+  header{border:0;padding:0}
+  section{padding:8px 0}
+  .grid{grid-template-columns:1fr;gap:10px}
+  .inputs{border:0;padding:0}
+  textarea{min-height:0;height:auto;border:0;padding:0}
+  .printonly{display:block;font-size:12px;color:#444}
+  .urow{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>Anisakis survey planner</h1>
+<p class="lede">Companion to the market survey of <a href="https://doi.org/10.3390/pathogens9100777">Kochanowski et al. (2020)</a>, in which 259 seafood products were tested for <i>Anisakis simplex</i> proteins. See the results unit by unit, plan a survey of your own and compare what you find. Nothing you enter leaves this page.</p>
+<nav role="tablist" aria-label="Sections">
+<a href="#survey" role="tab" id="t-survey" aria-selected="true">2020 survey</a>
+<a href="#plan" role="tab" id="t-plan" aria-selected="false">Plan a survey</a>
+<a href="#results" role="tab" id="t-results" aria-selected="false">Your results</a>
+<a href="#method" role="tab" id="t-method" aria-selected="false">Method</a>
+</nav>
+</div>
+</header>
+
+<main class="wrap">
+
+<section id="p-survey" role="tabpanel" aria-labelledby="t-survey">
+<div class="big" id="sv-big"></div>
+<p class="lead">Each dot is one product bought on the Polish market. Of every product, 200 g was homogenised and tested with the chemiluminescent sandwich ELISA. A filled dot means that <i>A. simplex</i> proteins were detected. <span id="sv-smoked"></span></p>
+<div class="bar">
+<div class="seg"><span id="l-group">Group by</span><div role="group" aria-labelledby="l-group" id="sv-group"><button type="button" data-v="product" aria-pressed="true">Product</button><button type="button" data-v="proc" aria-pressed="false">Processing</button><button type="button" data-v="fish" aria-pressed="false">Fish</button></div></div>
+<div class="seg"><span id="l-measure">Show</span><div role="group" aria-labelledby="l-measure" id="sv-measure"><button type="button" data-v="share" aria-pressed="true">Share of positive units</button><button type="button" data-v="mpn" aria-pressed="false">Larvae per kg</button></div></div>
+<div class="seg"><span id="l-order">Order</span><div role="group" aria-labelledby="l-order" id="sv-order"><button type="button" data-v="share" aria-pressed="true">Highest first</button><button type="button" data-v="table" aria-pressed="false">As in the paper</button></div></div>
+</div>
+<div class="legend" id="sv-legend"></div>
+<div class="uchart" id="sv-chart" role="list"></div>
+<p class="note" id="sv-note"></p>
+<details id="sv-details">
+<summary>All values as a table</summary>
+<div class="btns"><button type="button" class="ghost" id="sv-copy">Copy as CSV</button><span class="msg" id="sv-msg" role="status"></span></div>
+<div class="scroll"><table id="sv-table"></table></div>
+</details>
+</section>
+
+<section id="p-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
+<div class="grid">
+<div class="inputs">
+<h2 id="l-goal">What do you want to know?</h2>
+<div class="goal" role="group" aria-labelledby="l-goal" id="pl-goal">
+<button type="button" data-v="detect" aria-pressed="true"><b>Find it</b><span>Is the product contaminated at all?</span></button>
+<button type="button" data-v="estimate" aria-pressed="false"><b>Measure it</b><span>What share of its units is positive?</span></button>
+<button type="button" data-v="compare" aria-pressed="false"><b>Compare it</b><span>Does it differ from the 2020 result?</span></button>
+</div>
+<fieldset id="f-share">
+<label for="pl-fill">Take the share from the 2020 survey</label>
+<select id="pl-fill"></select>
+<label for="pl-p" id="l-p">Share of contaminated units, %</label>
+<input id="pl-p" type="number" min="0.01" max="100" step="any" value="30" inputmode="decimal">
+</fieldset>
+<fieldset id="f-detect">
+<div class="row2">
+<div><label for="pl-dens">The same as larvae per kg</label><input id="pl-dens" type="number" min="0" step="any" inputmode="decimal"></div>
+<div><label for="pl-mass">Portion tested, g</label><input id="pl-mass" type="number" min="1" step="any" value="200" inputmode="decimal"></div>
+</div>
+<p class="hint">For products in which larvae stay whole, a share and a larval density are two readings of the same thing. Change either one.</p>
+<div class="row2">
+<div><label for="pl-se">Sensitivity, %</label><input id="pl-se" type="number" min="1" max="100" step="any" value="95" inputmode="decimal"></div>
+<div><label for="pl-conf">Confidence, %</label><input id="pl-conf" type="number" min="50" max="99.9" step="any" value="95" inputmode="decimal"></div>
+</div>
+<p class="hint">Sensitivity is the chance that a contaminated unit tests positive. In the paper all 54 spiked autoclaved products were detected (exact 95% interval 93.4 to 100%), so 95% is a cautious value.</p>
+</fieldset>
+<fieldset id="f-estimate" hidden>
+<label for="pl-hw">Half-width of the 95% interval, percentage points</label>
+<input id="pl-hw" type="number" min="1" max="45" step="any" value="10" inputmode="decimal">
+<p class="hint">A half-width of 10 means a result such as 30% with an interval of about 20 to 40%.</p>
+</fieldset>
+<fieldset id="f-compare" hidden>
+<label for="pl-ref">Result of 2020 to compare with</label>
+<select id="pl-ref"></select>
+<div class="row2">
+<div><label for="pl-p1">Share you expect, %</label><input id="pl-p1" type="number" min="0" max="100" step="any" value="40" inputmode="decimal"></div>
+<div><label for="pl-pow">Power, %</label><input id="pl-pow" type="number" min="50" max="99" step="any" value="80" inputmode="decimal"></div>
+</div>
+<p class="hint">Power is the chance that Fisher's exact test (two-sided, 5%) shows the difference if your product really has the share you expect.</p>
+</fieldset>
+</div>
+<div class="out">
+<div class="big" id="pl-big"></div>
+<div id="pl-say"></div>
+<h2 id="pl-figh"></h2>
+<div class="fig" id="pl-fig"></div>
+<div id="pl-extra"></div>
+</div>
+</div>
+</section>
+
+<section id="p-results" role="tabpanel" aria-labelledby="t-results" hidden>
+<div class="grid">
+<div class="inputs">
+<h2>Your survey</h2>
+<label for="rs-data">One line per product: name, units tested, units positive</label>
+<textarea id="rs-data" spellcheck="false"></textarea>
+<p class="hint" id="rs-hint">Separate with a tab, comma or semicolon; pasting from a spreadsheet works.</p>
+<label for="rs-ref">Compare every line with this result of 2020</label>
+<select id="rs-ref"></select>
+<div class="row2">
+<div><label for="rs-mass">Portion tested, g</label><input id="rs-mass" type="number" min="1" step="any" value="200" inputmode="decimal"></div>
+<div><label for="rs-fp">False-positive rate, %</label><input id="rs-fp" type="number" min="0" max="20" step="any" value="1" inputmode="decimal"></div>
+</div>
+<p class="hint">The false-positive rate is per unit. With lumicall it is the alpha you set (1% by default); the mean + 3 SD cut-off aims at 0.135%.</p>
+<label class="check" for="rs-mpn"><input type="checkbox" id="rs-mpn" checked><span>Show larvae per kg. Only meaningful for products in which larvae stay whole (fillets, carcasses), not for pastes or surimi.</span></label>
+<div class="btns"><button type="button" id="rs-copy">Copy results</button><button type="button" class="ghost" id="rs-print" hidden>Print report</button><button type="button" class="ghost" id="rs-clear">Clear</button></div>
+<p class="msg" id="rs-msg" role="status"></p>
+</div>
+<div class="out">
+<p class="printonly" id="rs-stamp"></p>
+<div class="big" id="rs-big"></div>
+<div id="rs-warn"></div>
+<div class="legend" id="rs-legend"></div>
+<div class="uchart" id="rs-chart" role="list"></div>
+<h3 id="rs-th">Values</h3>
+<div class="scroll"><table id="rs-table"></table></div>
+<p class="note" id="rs-note"></p>
+</div>
+</div>
+</section>
+
+<section id="p-method" role="tabpanel" aria-labelledby="t-method" hidden>
+<div class="prose">
+<h2>What the survey measured</h2>
+<p>A unit is one retail product bought on the Polish market. Of each unit, 200 g was homogenised in 600 mL of buffer and the extract was tested with the chemiluminescent sandwich ELISA (CL-S-ELISA), whose limit of detection is 0.5 ng of <i>A. simplex</i> antigen per mL of extract. A unit is positive when its signal is above the cut-off of the paper. A positive result shows proteins of the parasite, not live larvae. Heat-processed products cannot cause anisakiasis, but the proteins may still matter for consumers sensitised to <i>Anisakis</i>.</p>
+<p>The antibodies are polyclonal and were raised against a crude extract of <i>A. simplex</i> larvae. As the paper notes, cross-reactions with related anisakids (<i>A. pegreffii</i>, <i>Pseudoterranova</i> spp., <i>Contracaecum</i> spp.) are possible.</p>
+
+<h2>Data</h2>
+<p>Products, fishing area and processing place (as printed on the packaging) and the counts are Table 3 of the paper, unchanged: 29 products, 259 units, 72 positive. The columns <i>fish</i>, <i>processing</i> and <i>form</i> were assigned for this page from the product names. They are a reading of Table 3, not part of it, and may differ from the grouping of the paper's supplementary figure. The file is <a href="https://github.com/maciejkochanowski/anisakis-survey/blob/main/data/market_survey_2020.csv">data/market_survey_2020.csv</a> (CC BY 4.0).</p>
+<p>The survey tested about ten units of each product, bought in one country. Its shares describe the units tested. They are not estimates for a whole market, and an interval for 0 of 10 still reaches 31%.</p>
+
+<h2>Intervals and tests</h2>
+<ul>
+<li>Share of positive units: exact (Clopper-Pearson) 95% interval.</li>
+<li>Difference between your result and the 2020 result: Newcombe's hybrid score interval, and Fisher's exact test, two-sided, the test used in the paper. P-values are adjusted across your lines with Holm's method.</li>
+<li>Could be false positives alone: the chance of at least the observed number of positives among n Anisakis-free units, each with false-positive rate f. A line is flagged when that chance is above 5%.</li>
+</ul>
+
+<h2>Larvae per kg</h2>
+<p>When larvae are spread at random with a density of D per kg, a portion of m kg contains at least one with probability 1 − exp(−D m). The density that gives the observed share of positive portions is the most probable number, the same principle as in microbiological counts from presence and absence in portions:</p>
+<p class="eq">D = −ln(1 − x / n) / m</p>
+<p>with x positive of n portions. The limits are the limits of the exact interval of the share, transformed in the same way. When every portion is positive only a lower limit exists. The reading rests on four conditions:</p>
+<ul>
+<li>A portion with one larva tests positive. In the paper, cans with one larva in 200 g of fish were detected after autoclaving in 18 of 18 cases (exact 95% interval 81.5 to 100%).</li>
+<li>Larvae are spread independently between portions. Parasites cluster, and clustering lowers the share of positive portions at the same density, so the number is then an underestimate.</li>
+<li>The signal comes from larvae in the portion. Proteins left in the flesh after larvae were removed, and cross-reacting anisakids, also give a signal, so the result is a density of larva equivalents.</li>
+<li>Larvae are still whole. In pastes, minced products and surimi the material of a larva is spread over many units, and the page gives no density for them.</li>
+</ul>
+
+<h2>Planning</h2>
+<p><b>Find it.</b> With a share p of contaminated units and sensitivity Se, the number of units for a chance C of at least one positive is</p>
+<p class="eq">n = ln(1 − C) / ln(1 − p × Se), rounded up</p>
+<p>If all n units are negative, the share is below (1 − (1 − C)<sup>1/n</sup>) / Se with confidence C (one-sided).</p>
+<p><b>Measure it.</b> The number of units is the smallest from which the expected half-width of the exact 95% interval stays at or below the target. The expectation is taken over the binomial distribution of the count at the share you expect.</p>
+<p><b>Compare it.</b> The 2020 count is fixed and only your sample is random. Power is the probability, summed over every possible count in your sample, that Fisher's exact test gives p ≤ 0.05. The number of units is the smallest from which power stays at or above the target, searched up to 500. If the 2020 count is by itself compatible with the share you expect (exact binomial test, p &gt; 0.05), no number of new units can show a difference, and the page says so.</p>
+<p>Plates are counted with 44 samples per plate, the layout of the protocol.</p>
+
+<h2>Evidence on the assay used here</h2>
+<ul>
+<li>Sensitivity: 54 of 54 autoclaved products spiked with 1, 4 or 8 larvae per 200 g were positive (exact 95% interval 93.4 to 100%).</li>
+<li>Specificity: the 18 non-spiked cans and the 27 Anisakis-free samples of the specificity study (raw fillets of five fish species, processed trout products) were all negative (45 of 45; 92.1 to 100%).</li>
+<li>The commercial real-time PCR detected none of the spiked autoclaved products.</li>
+</ul>
+
+<h2>Checks</h2>
+<p>Every statistical function of this page was run on fixed inputs and compared with values computed independently in Python with scipy and statsmodels: <span id="m-checks">15 checks on 325 values, largest difference below 10<sup>−11</sup>, every sample size identical</span>. The survey data inside the page are compared with the CSV file and with the totals of Table 3. Scripts and results are in the <a href="https://github.com/maciejkochanowski/anisakis-survey/tree/main/checks">checks folder</a>.</p>
+
+<h2>Related tools</h2>
+<ul>
+<li><a href="https://maciejkochanowski.github.io/anisakis-cl-elisa/">Protocol and bench calculators</a> for the CL-S-ELISA (<a href="https://doi.org/10.5281/zenodo.24669285">doi:10.5281/zenodo.24669285</a>).</li>
+<li><a href="https://maciejkochanowski.github.io/lumicall/">lumicall</a> evaluates a plate and gives every sample a p-value with a set false-positive rate (<a href="https://doi.org/10.5281/zenodo.24666552">doi:10.5281/zenodo.24666552</a>).</li>
+</ul>
+
+<h2>Citation and licence</h2>
+<p>Kochanowski M, Różycki M, Dąbrowska J, Karamon J, Sroka J, Antolak E, Bełcik A, Cencek T. Development and application of novel chemiluminescence immunoassays for highly sensitive detection of <i>Anisakis simplex</i> proteins in thermally processed seafood. Pathogens 2020, 9(10): 777. <a href="https://doi.org/10.3390/pathogens9100777">doi:10.3390/pathogens9100777</a></p>
+<p>Kochanowski M. Anisakis survey planner. Version 1.0.0, 2026. <a href="https://github.com/maciejkochanowski/anisakis-survey">github.com/maciejkochanowski/anisakis-survey</a></p>
+<p>Code: MIT. Data file: CC BY 4.0.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+<div class="wrap">
+<p>Check results before reporting. Maciej Kochanowski, Department of Bacteriology and Bacterial Animal Diseases, National Veterinary Research Institute, 57 Partyzantów Avenue, 24-100 Puławy, Poland. ORCID <a href="https://orcid.org/0000-0002-9982-3028">0000-0002-9982-3028</a>, maciej.kochanowski@piwet.pulawy.pl</p>
+<p>Version 1.0.0. Source and data: <a href="https://github.com/maciejkochanowski/anisakis-survey">github.com/maciejkochanowski/anisakis-survey</a>.</p>
+</div>
+</footer>
+<div id="tip" role="tooltip" hidden></div>
+
+<script id="data">
+/* Table 3 of Kochanowski et al. (2020), Pathogens 9: 777. Same content as data/market_survey_2020.csv.
+   fish, proc and form were assigned for this page from the product names. */
+const SURVEY = [
+  {"id": 1, "product": "Carcass of smoked mackerel", "fish": "Mackerel", "proc": "Smoked", "form": "pieces", "area": "North Sea", "place": "Poland", "n": 10, "x": 9},
+  {"id": 2, "product": "Carcass of smoked Atlantic argentine", "fish": "Atlantic argentine", "proc": "Smoked", "form": "pieces", "area": "", "place": "", "n": 8, "x": 0},
+  {"id": 3, "product": "Buckling", "fish": "Herring", "proc": "Smoked", "form": "pieces", "area": "", "place": "", "n": 9, "x": 9},
+  {"id": 4, "product": "Carcass of smoked herring", "fish": "Herring", "proc": "Smoked", "form": "pieces", "area": "", "place": "", "n": 10, "x": 7},
+  {"id": 5, "product": "Smoked black cod", "fish": "Cod", "proc": "Smoked", "form": "pieces", "area": "", "place": "", "n": 8, "x": 6},
+  {"id": 6, "product": "Carcass of smoked hake", "fish": "Hake", "proc": "Smoked", "form": "pieces", "area": "", "place": "", "n": 10, "x": 8},
+  {"id": 7, "product": "Surimi sticks", "fish": "Surimi (fish not stated)", "proc": "Surimi", "form": "homogenised", "area": "", "place": "Lithuania", "n": 7, "x": 7},
+  {"id": 8, "product": "Tuna paste", "fish": "Tuna", "proc": "Paste", "form": "homogenised", "area": "", "place": "Poland", "n": 9, "x": 0},
+  {"id": 9, "product": "Mackerel paste", "fish": "Mackerel", "proc": "Paste", "form": "homogenised", "area": "", "place": "Poland", "n": 5, "x": 0},
+  {"id": 10, "product": "Mackerel paste", "fish": "Mackerel", "proc": "Paste", "form": "homogenised", "area": "", "place": "Sweden", "n": 5, "x": 0},
+  {"id": 11, "product": "Herring fillets a'la matjas", "fish": "Herring", "proc": "Marinated or salted", "form": "pieces", "area": "Northeast Atlantic, North Sea, or Norwegian Sea", "place": "Poland", "n": 10, "x": 8},
+  {"id": 12, "product": "Canned cod liver in own fat", "fish": "Cod", "proc": "Canned", "form": "pieces", "area": "Atlantic", "place": "Norway", "n": 8, "x": 8},
+  {"id": 13, "product": "Canned grilled mackerel fillets with extra virgin olive oil", "fish": "Mackerel", "proc": "Canned", "form": "pieces", "area": "Northeast Atlantic or Middle East Atlantic", "place": "Poland", "n": 9, "x": 3},
+  {"id": 14, "product": "Canned mackerel fillets in oil", "fish": "Mackerel", "proc": "Canned", "form": "pieces", "area": "Northeast Atlantic or Middle East Atlantic", "place": "Poland", "n": 10, "x": 3},
+  {"id": 15, "product": "Canned mackerel fillets in tomato sauce", "fish": "Mackerel", "proc": "Canned", "form": "pieces", "area": "Northeast Atlantic", "place": "Poland", "n": 10, "x": 4},
+  {"id": 16, "product": "Canned sardines in own sauce", "fish": "Sardine", "proc": "Canned", "form": "pieces", "area": "Baltic Sea", "place": "Poland", "n": 10, "x": 0},
+  {"id": 17, "product": "Canned sprats in tomato sauce", "fish": "Sprat", "proc": "Canned", "form": "pieces", "area": "Northwest Atlantic", "place": "Poland", "n": 10, "x": 0},
+  {"id": 18, "product": "Canned tuna chunks in gravy", "fish": "Tuna", "proc": "Canned", "form": "pieces", "area": "Pacific", "place": "Poland", "n": 8, "x": 0},
+  {"id": 19, "product": "Canned spicy mackerel salad", "fish": "Mackerel", "proc": "Canned", "form": "pieces", "area": "Northeast Atlantic", "place": "Poland", "n": 10, "x": 0},
+  {"id": 20, "product": "Canned minced sprat with rice, vegetable paste, and spices", "fish": "Sprat", "proc": "Canned", "form": "homogenised", "area": "Baltic Sea", "place": "Poland", "n": 10, "x": 0},
+  {"id": 21, "product": "Canned sprat in oil", "fish": "Sprat", "proc": "Canned", "form": "pieces", "area": "Baltic Sea", "place": "Poland", "n": 9, "x": 0},
+  {"id": 22, "product": "Fried pieces of Atlantic argentine in letscho", "fish": "Atlantic argentine", "proc": "Fried or cooked", "form": "pieces", "area": "", "place": "Poland", "n": 8, "x": 0},
+  {"id": 23, "product": "Canned Squid in garlic sauce with sunflower", "fish": "Squid", "proc": "Canned", "form": "pieces", "area": "", "place": "Spain", "n": 10, "x": 0},
+  {"id": 24, "product": "Canned tuna with vegetables", "fish": "Tuna", "proc": "Canned", "form": "pieces", "area": "Pacific", "place": "Poland", "n": 10, "x": 0},
+  {"id": 25, "product": "Pieces of fried cod in vegetable and tomato sauce", "fish": "Cod", "proc": "Fried or cooked", "form": "pieces", "area": "", "place": "Poland", "n": 10, "x": 0},
+  {"id": 26, "product": "Cooked mackerel fillets in aspic", "fish": "Mackerel", "proc": "Fried or cooked", "form": "pieces", "area": "", "place": "Poland", "n": 10, "x": 0},
+  {"id": 27, "product": "Anchovies in sunflower oil", "fish": "Anchovy", "proc": "Canned", "form": "pieces", "area": "", "place": "Morocco", "n": 6, "x": 0},
+  {"id": 28, "product": "Filets of marinated herring with tomato paste", "fish": "Herring", "proc": "Marinated or salted", "form": "pieces", "area": "Baltic Sea", "place": "Poland", "n": 10, "x": 0},
+  {"id": 29, "product": "Herring fillets in cream sauce", "fish": "Herring", "proc": "Marinated or salted", "form": "pieces", "area": "Skagerrak and Kattegat or North Sea", "place": "Poland", "n": 10, "x": 0}
+];
+</script>
+<script id="core">
+"use strict";
+/* Statistics used by the page. Pure functions, no access to the document.
+   Every function here is checked against scipy in checks/ (see checks/results.md). */
+const AS = (function () {
+  const Z95 = 1.959963984540054;
+
+  /* log factorials, extended on demand */
+  const LF = [0, 0];
+  function lfact(n) {
+    while (LF.length <= n) LF.push(LF[LF.length - 1] + Math.log(LF.length));
+    return LF[n];
+  }
+  function lchoose(n, k) { return lfact(n) - lfact(k) - lfact(n - k); }
+
+  function binomPmf(x, n, p) {
+    if (x < 0 || x > n) return 0;
+    if (p <= 0) return x === 0 ? 1 : 0;
+    if (p >= 1) return x === n ? 1 : 0;
+    return Math.exp(lchoose(n, x) + x * Math.log(p) + (n - x) * Math.log1p(-p));
+  }
+
+  /* log gamma, Lanczos approximation (g = 7, 9 terms) */
+  const LG = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
+    -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  function lgamma(z) {
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);
+    z -= 1;
+    let s = LG[0];
+    for (let i = 1; i < 9; i++) s += LG[i] / (z + i);
+    const t = z + 7.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(s);
+  }
+
+  /* regularised incomplete beta function I_x(a, b), continued fraction (Lentz) */
+  function betacf(a, b, x) {
+    const FPMIN = 1e-300, EPS = 2e-16;
+    const qab = a + b, qap = a + 1, qam = a - 1;
+    let c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < FPMIN) d = FPMIN;
+    d = 1 / d;
+    let h = d;
+    for (let m = 1; m <= 5000; m++) {
+      const m2 = 2 * m;
+      let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+      c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+      d = 1 / d;
+      const del = d * c;
+      h *= del;
+      if (Math.abs(del - 1) < EPS) break;
+    }
+    return h;
+  }
+  function betai(a, b, x) {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log1p(-x));
+    if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+    return 1 - bt * betacf(b, a, 1 - x) / b;
+  }
+  /* quantile of the beta distribution: Newton steps kept inside a bracket */
+  function betaInv(q, a, b) {
+    if (q <= 0) return 0;
+    if (q >= 1) return 1;
+    const lnB = lgamma(a) + lgamma(b) - lgamma(a + b);
+    let lo = 0, hi = 1, p = a / (a + b), dxOld = 1, dx = 1;
+    let f = betai(a, b, p) - q;
+    for (let i = 0; i < 300; i++) {
+      if (f === 0) break;
+      if (f > 0) hi = p; else lo = p;
+      const dens = Math.exp((a - 1) * Math.log(p) + (b - 1) * Math.log1p(-p) - lnB);
+      let pn = p - f / dens;
+      if (!(pn > lo && pn < hi) || Math.abs(2 * f) > Math.abs(dxOld * dens)) pn = 0.5 * (lo + hi);
+      dxOld = dx; dx = pn - p; p = pn;
+      if (Math.abs(dx) <= 1e-15 * Math.max(p, 1e-12) || hi - lo <= 1e-16) break;
+      f = betai(a, b, p) - q;
+    }
+    return p;
+  }
+
+  /* P(X >= x) for X ~ Binomial(n, p) */
+  function binomTailGE(x, n, p) {
+    if (x <= 0) return 1;
+    if (x > n) return 0;
+    return betai(x, n - x + 1, p);
+  }
+
+  /* exact (Clopper-Pearson) two-sided interval for a share, 95% unless conf is given */
+  function cp(x, n, conf) {
+    const a = (1 - (conf || 0.95)) / 2;
+    return [x === 0 ? 0 : betaInv(a, x, n - x + 1), x === n ? 1 : betaInv(1 - a, x + 1, n - x)];
+  }
+
+  /* Wilson score interval, 95% */
+  function wilson(x, n) {
+    const p = x / n, z2 = Z95 * Z95;
+    const mid = (p + z2 / (2 * n)) / (1 + z2 / n);
+    const hw = Z95 * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / (1 + z2 / n);
+    return [Math.max(0, mid - hw), Math.min(1, mid + hw)];
+  }
+
+  /* Newcombe hybrid score interval for the difference of two shares (p1 - p2), 95% */
+  function newcombe(x1, n1, x2, n2) {
+    const p1 = x1 / n1, p2 = x2 / n2, w1 = wilson(x1, n1), w2 = wilson(x2, n2), d = p1 - p2;
+    return [d - Math.sqrt((p1 - w1[0]) ** 2 + (w2[1] - p2) ** 2), d + Math.sqrt((w1[1] - p1) ** 2 + (p2 - w2[0]) ** 2)];
+  }
+
+  /* Fisher's exact test, two-sided: sum of the probabilities of all tables no more likely than the observed one.
+     Table: a positive and b negative in one group, c positive and d negative in the other. */
+  function fisher(a, b, c, d) {
+    const r1 = a + b, r2 = c + d, c1 = a + c, N = r1 + r2;
+    const lo = Math.max(0, c1 - r2), hi = Math.min(r1, c1), lden = lchoose(N, c1);
+    const lp = (k) => lchoose(r1, k) + lchoose(r2, c1 - k) - lden;
+    const lobs = lp(a);
+    let s = 0;
+    for (let k = lo; k <= hi; k++) { const l = lp(k); if (l <= lobs + 1e-7) s += Math.exp(l); }
+    return Math.min(1, s);
+  }
+
+  /* exact two-sided binomial test of x of n against a fixed share p0 */
+  function binomTest(x, n, p0) {
+    const obs = binomPmf(x, n, p0);
+    let s = 0;
+    for (let k = 0; k <= n; k++) { const pr = binomPmf(k, n, p0); if (pr <= obs * (1 + 1e-7)) s += pr; }
+    return Math.min(1, s);
+  }
+
+  /* Holm step-down adjustment; returns adjusted p-values in the input order */
+  function holm(ps) {
+    const m = ps.length, idx = ps.map((p, i) => i).sort((i, j) => ps[i] - ps[j]), out = new Array(m);
+    let run = 0;
+    idx.forEach((i, k) => { run = Math.max(run, Math.min(1, (m - k) * ps[i])); out[i] = run; });
+    return out;
+  }
+
+  /* larval density by the most probable number principle: x of n portions of massKg positive.
+     Returns larvae per kg with limits from the exact interval of the share; Infinity when every portion is positive. */
+  function mpn(x, n, massKg) {
+    const f = (p) => (p >= 1 ? Infinity : -Math.log1p(-p) / massKg), ci = cp(x, n);
+    return { est: f(x / n), lo: f(ci[0]), hi: f(ci[1]) };
+  }
+  function shareFromDensity(perKg, massKg) { return -Math.expm1(-perKg * massKg); }
+  function densityFromShare(p, massKg) { return p >= 1 ? Infinity : -Math.log1p(-p) / massKg; }
+
+  /* units needed so that at least one tests positive with probability conf,
+     when a share p of units is contaminated and a contaminated unit is detected with probability se */
+  function nDetect(p, se, conf) {
+    const q = p * se;
+    if (!(q > 0)) return Infinity;
+    if (q >= 1) return 1;
+    return Math.max(1, Math.ceil(Math.log(1 - conf) / Math.log1p(-q) - 1e-9));
+  }
+  function pDetect(n, p, se) { return 1 - Math.pow(1 - p * se, n); }
+  /* upper limit (one-sided, level conf) of the contaminated share when all n units are negative */
+  function shareUpperAllNegative(n, conf, se) { return Math.min(1, (1 - Math.pow(1 - conf, 1 / n)) / se); }
+
+  /* expected half-width of the exact 95% interval when n units are tested and the true share is p */
+  function expHalfWidth(n, p) {
+    const sd = Math.sqrt(n * p * (1 - p));
+    const a = Math.max(0, Math.floor(n * p - 7 * sd - 2)), b = Math.min(n, Math.ceil(n * p + 7 * sd + 2));
+    let s = 0, w = 0;
+    for (let x = a; x <= b; x++) {
+      const pr = binomPmf(x, n, p);
+      if (pr < 1e-14) continue;
+      const ci = cp(x, n);
+      s += pr * (ci[1] - ci[0]) / 2; w += pr;
+    }
+    return s / w;
+  }
+  /* smallest n whose expected half-width is at most d; null if above nmax */
+  function nEstimate(p, d, nmax) {
+    nmax = nmax || 20000;
+    let hi = 2;
+    while (hi <= nmax && expHalfWidth(hi, p) > d) hi *= 2;
+    if (hi > nmax) { if (expHalfWidth(nmax, p) > d) return null; hi = nmax; }
+    let lo = Math.max(1, Math.floor(hi / 2));
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (expHalfWidth(mid, p) <= d) hi = mid; else lo = mid; }
+    for (let k = 0; k < 25 && hi > 1 && expHalfWidth(hi - 1, p) <= d; k++) hi--;
+    return hi;
+  }
+
+  /* power of Fisher's exact test (two-sided, level alpha) to separate a new sample of n1 units with true share p1
+     from a fixed earlier result of x0 positive in n0 */
+  function powerVsFixed(x0, n0, n1, p1, alpha) {
+    const sd = Math.sqrt(n1 * p1 * (1 - p1));
+    const a = Math.max(0, Math.floor(n1 * p1 - 8 * sd - 3)), b = Math.min(n1, Math.ceil(n1 * p1 + 8 * sd + 3));
+    let pw = 0;
+    for (let x1 = a; x1 <= b; x1++) {
+      const pr = binomPmf(x1, n1, p1);
+      if (pr < 1e-15) continue;
+      if (fisher(x1, n1 - x1, x0, n0 - x0) <= alpha) pw += pr;
+    }
+    return pw;
+  }
+  /* power for n1 = 1..nmax, and the smallest n1 from which it stays at or above the target up to nmax */
+  function nCompare(x0, n0, p1, alpha, target, nmax) {
+    const curve = new Array(nmax + 1).fill(0);
+    let lastBelow = 0;
+    for (let n1 = 1; n1 <= nmax; n1++) { curve[n1] = powerVsFixed(x0, n0, n1, p1, alpha); if (curve[n1] < target) lastBelow = n1; }
+    /* with unlimited new units the question becomes whether the fixed result itself is compatible with p1 */
+    const limitP = binomTest(x0, n0, p1);
+    return { curve, n: lastBelow < nmax ? lastBelow + 1 : null, reachable: limitP <= alpha, limitP };
+  }
+
+  return { Z95, lfact, lchoose, binomPmf, lgamma, betai, betaInv, binomTailGE, cp, wilson, newcombe, fisher, binomTest, holm,
+    mpn, shareFromDensity, densityFromShare, nDetect, pDetect, shareUpperAllNegative, expHalfWidth, nEstimate, powerVsFixed, nCompare };
+})();
+if (typeof module !== "undefined") module.exports = AS;
+</script>
+<script id="app">
+"use strict";
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const PORTION_KG = 0.2;   /* portion homogenised per unit in the paper */
+  const PER_PLATE = 44;     /* samples per plate in the layout of the protocol */
+  const DMAX = 30;          /* right end of the larvae-per-kg scale */
+  const TOP = (() => { try { return window.self === window.top; } catch (e) { return false; } })();
+
+  /* number formats */
+  const pc = (v, k) => (100 * v).toFixed(k);
+  const dec = (n) => (n >= 100 ? 1 : 0);
+  const fd = (v) => (v >= 99.95 ? v.toFixed(0) : v.toFixed(1));
+  const fpv = (p) => (p < 0.0001 ? "<0.0001" : p < 0.001 ? p.toFixed(4) : p < 0.1 ? p.toFixed(3) : p.toFixed(2));
+  const int = (n) => n.toLocaleString("en-US");
+  const n2 = (v) => String(+(100 * v).toFixed(2));                       /* a share typed by the user, as a percentage */
+  const sp = (v) => { const r = Math.round(v * 100); return (r < 0 ? "\u2212" : r > 0 ? "+" : "") + Math.abs(r); };   /* signed percentage points */
+  const plur = (n, w) => `${int(n)} ${w}${n === 1 ? "" : "s"}`;
+  const plates = (n) => Math.ceil(n / PER_PLATE);
+
+  /* ---------- survey data ---------- */
+  const TOTAL = SURVEY.reduce((a, s) => ({ n: a.n + s.n, x: a.x + s.x }), { n: 0, x: 0 });
+  const dupNames = new Set(SURVEY.map((s) => s.product).filter((p, i, a) => a.indexOf(p) !== i));
+  const label = (s) => (dupNames.has(s.product) && s.place ? `${s.product}, ${s.place}` : s.product);
+  const unitsOf = (s) => Array.from({ length: s.n }, (_, i) => ({ id: s.id + "-" + i, on: i < s.x }));
+  function rowsFor(mode) {
+    if (mode === "product") {
+      return SURVEY.map((s) => ({ key: "id:" + s.id, name: s.product, sub: [s.area, s.place ? "processed in " + s.place : ""].filter(Boolean).join("; "),
+        n: s.n, x: s.x, units: unitsOf(s), form: s.form, items: [s], order: s.id }));
+    }
+    const m = new Map();
+    SURVEY.forEach((s) => {
+      const k = s[mode];
+      if (!m.has(k)) m.set(k, { key: mode + ":" + k, name: k, n: 0, x: 0, units: [], items: [], order: m.size });
+      const g = m.get(k);
+      g.n += s.n; g.x += s.x; g.items.push(s); g.units.push(...unitsOf(s));
+    });
+    return [...m.values()].map((g) => { g.units.sort((a, b) => b.on - a.on); g.sub = plur(g.items.length, "product"); return g; });
+  }
+  /* a 2020 result to compare with, by key: all, proc:Smoked, fish:Cod, id:14 */
+  function refOf(key) {
+    if (!key || key === "none") return null;
+    if (key === "all") return { x: TOTAL.x, n: TOTAL.n, name: "All products" };
+    const [kind, v] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+    if (kind === "id") { const s = SURVEY.find((q) => q.id === +v); return { x: s.x, n: s.n, name: label(s) }; }
+    const items = SURVEY.filter((s) => s[kind] === v);
+    return { x: items.reduce((a, s) => a + s.x, 0), n: items.reduce((a, s) => a + s.n, 0), name: v + " products" };
+  }
+  function refOptions(withNone, onlyPositive) {
+    const opt = (k, text, x, n) => (onlyPositive && x === 0 ? "" : `<option value="${esc(k)}">${esc(text)} (${x} of ${n})</option>`);
+    const grp = (mode, title) => `<optgroup label="${title}">${rowsFor(mode).sort((a, b) => b.n - a.n).map((g) => opt(g.key, g.name, g.x, g.n)).join("")}</optgroup>`;
+    return (withNone ? `<option value="none">No comparison</option>` : "") + opt("all", "All products", TOTAL.x, TOTAL.n) + grp("proc", "By processing") + grp("fish", "By fish") +
+      `<optgroup label="Single products">${SURVEY.map((s) => opt("id:" + s.id, label(s), s.x, s.n)).join("")}</optgroup>`;
+  }
+
+  /* ---------- tooltip ---------- */
+  const tip = $("tip");
+  function showTip(html, x, y) {
+    tip.innerHTML = html; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let left = x + 14, top = y + 16;
+    if (left + r.width > innerWidth - 8) left = Math.max(8, x - r.width - 14);
+    if (top + r.height > innerHeight - 8) top = Math.max(8, y - r.height - 12);
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  const hideTip = () => { tip.hidden = true; };
+  function bindRows(host, getTip) {
+    const at = (e) => { const row = e.target.closest && e.target.closest(".urow"); if (!row) return hideTip(); const h = getTip(row.dataset.k); if (h) showTip(h, e.clientX, e.clientY); };
+    host.addEventListener("pointermove", at);
+    host.addEventListener("pointerdown", at);
+    host.addEventListener("pointerleave", hideTip);
+    host.addEventListener("focusin", (e) => { const row = e.target.closest(".urow"); if (!row) return; const h = getTip(row.dataset.k), b = row.getBoundingClientRect(); if (h) showTip(h, b.left + 30, b.bottom - 10); });
+    host.addEventListener("focusout", hideTip);
+  }
+  window.addEventListener("scroll", hideTip, { passive: true });
+
+  /* ---------- unit chart rows (survey and your results) ---------- */
+  function mpnParts(x, n, massKg) {
+    const m = AS.mpn(x, n, massKg);
+    if (x === 0) return { m, b: "0", s: `0 to ${fd(m.hi)}`, say: `0, 95% interval 0 to ${fd(m.hi)}` };
+    if (x === n) return { m, b: `${fd(m.lo)} or more`, s: "", say: `${fd(m.lo)} or more` };
+    return { m, b: fd(m.est), s: `${fd(m.lo)} to ${fd(m.hi)}`, say: `${fd(m.est)}, 95% interval ${fd(m.lo)} to ${fd(m.hi)}` };
+  }
+  function shareCell(r) {
+    const ci = AS.cp(r.x, r.n), p = r.x / r.n, k = dec(r.n);
+    return { plot: `<span class="ci" style="left:${(ci[0] * 100).toFixed(2)}%;width:${((ci[1] - ci[0]) * 100).toFixed(2)}%"></span><span class="pt" style="left:${(p * 100).toFixed(2)}%"></span>`,
+      val: `<b>${pc(p, k)}%</b> <span>${pc(ci[0], k)} to ${pc(ci[1], k)}</span>`, say: `${pc(p, k)}%, 95% interval ${pc(ci[0], k)} to ${pc(ci[1], k)}` };
+  }
+  function mpnCell(r) {
+    if (r.form === "homogenised") return { plot: "", val: `<span class="na">not applicable</span>`, say: "larvae per kg not applicable" };
+    const q = mpnParts(r.x, r.n, PORTION_KG), m = q.m, sc = (v) => Math.min(100, v / DMAX * 100);
+    const a = sc(m.lo), b = sc(m.hi), open = !(m.hi <= DMAX);
+    return { plot: `<span class="ci${open ? " open" : ""}" style="left:${a.toFixed(2)}%;width:${(b - a).toFixed(2)}%"></span>` + (isFinite(m.est) ? `<span class="pt" style="left:${sc(m.est).toFixed(2)}%"></span>` : ""),
+      val: `<b>${q.b}</b>${q.s ? ` <span>${q.s}</span>` : ""}`, say: `${q.say} larvae per kg` };
+  }
+  function rowHTML(r, o) {
+    const c = o.measure === "mpn" ? mpnCell(r) : shareCell(r);
+    const dots = o.dots ? `<div class="udots" aria-hidden="true">${(r.units || []).map((u) => `<i class="d${u.on ? " on" : ""}" data-u="${u.id}"></i>`).join("")}</div>` : "";
+    return `<div class="urow${r.cls ? " " + r.cls : ""}" role="listitem" tabindex="0" data-k="${esc(r.key)}" aria-label="${esc(`${r.name}: ${r.x} of ${r.n} units positive, ${c.say}`)}">` +
+      `<div class="uname">${esc(r.name)}${r.sub ? `<span>${esc(r.sub)}</span>` : ""}</div>${dots}<div class="ucount"><b>${r.x}</b>/${r.n}</div>` +
+      `<div class="uplot">${o.ref != null ? `<span class="refl" style="left:${(o.ref * 100).toFixed(2)}%"></span>` : ""}${c.plot}</div><div class="uval">${c.val}</div></div>`;
+  }
+  function headHTML(o) {
+    const mpn = o.measure === "mpn", ticks = mpn ? [0, 10, 20, 30] : o.compact ? [0, 50, 100] : [0, 25, 50, 75, 100], max = ticks[ticks.length - 1];
+    return `<div class="uhead" aria-hidden="true"><div>${o.nameHead}</div>${o.dots ? `<div>Units tested</div>` : ""}<div class="ucount">Positive</div>` +
+      `<div class="uplot uax">${ticks.map((t) => `<span style="left:${t / max * 100}%">${t}${mpn ? "" : "%"}</span>`).join("")}</div><div class="uval">${mpn ? "Larvae per kg, 95% interval" : "Share, 95% interval"}</div></div>`;
+  }
+  /* move every dot from its old place to its new one */
+  function flip(host, draw) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches, before = new Map();
+    if (!still) host.querySelectorAll(".d").forEach((el) => { const b = el.getBoundingClientRect(); before.set(el.dataset.u, [b.left, b.top]); });
+    draw();
+    if (still || !before.size) return;
+    host.querySelectorAll(".d").forEach((el) => {
+      const b = before.get(el.dataset.u); if (!b) return;
+      const a = el.getBoundingClientRect(), dx = b[0] - a.left, dy = b[1] - a.top;
+      if (dx || dy) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
+  }
+  function segmented(id, onPick) {
+    $(id).addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b || b.disabled) return;
+      $(id).querySelectorAll("button").forEach((q) => q.setAttribute("aria-pressed", q === b));
+      onPick(b.dataset.v);
+    });
+  }
+  async function copyText(text, msgEl) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      try { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); } catch (e2) { ok = false; }
+    }
+    msgEl.textContent = ok ? "Copied." : "Copying is blocked here. Select the table and copy it by hand.";
+    setTimeout(() => { msgEl.textContent = ""; }, 4000);
+  }
+
+  /* ---------- 2020 survey ---------- */
+  const sv = { group: "product", measure: "share", order: "share" };
+  let svMap = new Map();
+  function svRows() {
+    const rows = rowsFor(sv.group), last = (r) => (sv.measure === "mpn" && r.form === "homogenised" ? 1 : 0);
+    if (sv.order === "share") rows.sort((a, b) => last(a) - last(b) || b.x / b.n - a.x / a.n || b.n - a.n || a.order - b.order);
+    else rows.sort((a, b) => a.order - b.order);
+    return rows;
+  }
+  function svTip(key) {
+    const r = svMap.get(key); if (!r) return "";
+    const c = shareCell(r), lines = [`${r.x} of ${r.n} units positive`, `Share ${c.say}`];
+    if (sv.group === "product") {
+      const s = r.items[0];
+      lines.push(s.form === "homogenised" ? "Larvae per kg: not applicable, the product is minced or homogenised" : `Larvae per kg ${mpnParts(r.x, r.n, PORTION_KG).say}`);
+      lines.push(`Fishing area: ${s.area || "not stated on the pack"}`, `Processed in: ${s.place || "not stated on the pack"}`, `${s.fish}; ${s.proc.toLowerCase()}`);
+    } else lines.push(r.items.map(label).join(", "));
+    return `<b>${esc(r.name)}</b>${lines.map(esc).join("<br>")}`;
+  }
+  function renderSurvey(animate) {
+    const host = $("sv-chart"), mpn = sv.measure === "mpn", rows = svRows(), all = TOTAL.x / TOTAL.n;
+    const o = { measure: sv.measure, dots: true, ref: mpn ? null : all, nameHead: { product: "Product", proc: "Processing", fish: "Fish" }[sv.group] };
+    const draw = () => {
+      host.className = "uchart" + (sv.group === "product" ? "" : " wide");
+      host.innerHTML = headHTML(o) + rows.map((r) => rowHTML(r, o)).join("");
+    };
+    if (animate) flip(host, draw); else draw();
+    svMap = new Map(rows.map((r) => [r.key, r]));
+    $("sv-legend").innerHTML = `<span><i class="d on"></i>proteins detected</span><span><i class="d"></i>not detected</span>` +
+      (mpn ? `<span><i class="ln"></i>larvae per kg with 95% interval; an arrow means no upper limit</span>`
+        : `<span><i class="ln"></i>share with exact 95% interval</span><span><i class="rf"></i>all 259 products, ${pc(all, 1)}%</span>`) +
+      `<span class="axnote">Lines run from 0 to ${mpn ? "30 larvae per kg" : "100%"}.</span>`;
+    $("sv-note").innerHTML = mpn
+      ? "Larvae per kg is the most probable number: the density of randomly spread larvae that gives the observed share of positive 200 g portions. It is a reading of the survey that the paper does not make, it counts larva equivalents, and it is not given for pastes, minced products and surimi. The conditions are listed under Method."
+      : (sv.group === "product"
+        ? "With about ten units per product the intervals are wide. A product with 0 of 10 positive may still have up to 31% of positive units."
+        : "Groups were assigned for this page from the product names in Table 3 of the paper. Larvae per kg is given for single products only, because a group mixes products with different densities.");
+  }
+  function svTable() {
+    const head = ["Product", "Fish", "Processing", "Fishing area", "Processing place", "Tested", "Positive", "Share, %", "95% interval", "Larvae per kg", "95% interval"];
+    const body = SURVEY.map((s) => {
+      const ci = AS.cp(s.x, s.n), q = s.form === "homogenised" ? null : mpnParts(s.x, s.n, PORTION_KG);
+      return `<tr><td>${esc(s.product)}</td><td>${esc(s.fish)}</td><td>${esc(s.proc)}</td><td>${esc(s.area || "not stated")}</td><td>${esc(s.place || "not stated")}</td>` +
+        `<td class="n">${s.n}</td><td class="n">${s.x}</td><td class="n">${pc(s.x / s.n, 0)}</td><td class="n">${pc(ci[0], 0)} to ${pc(ci[1], 0)}</td>` +
+        `<td class="n">${q ? q.b : "not applicable"}</td><td class="n">${q ? q.s : ""}</td></tr>`;
+    }).join("");
+    $("sv-table").innerHTML = `<thead><tr>${head.map((h, i) => `<th${i > 4 ? ' class="n"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${body}` +
+      `<tr class="pool"><td colspan="5">All products</td><td class="n">${TOTAL.n}</td><td class="n">${TOTAL.x}</td><td class="n">${pc(TOTAL.x / TOTAL.n, 1)}</td><td class="n">${AS.cp(TOTAL.x, TOTAL.n).map((v) => pc(v, 1)).join(" to ")}</td><td></td><td></td></tr></tbody>`;
+  }
+  function svCSV() {
+    const q = (v) => (/[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v), f = (v) => (isFinite(v) ? v.toFixed(4) : "");
+    const lines = ["id,product,fish,processing,form,fishing_area,processing_place,tested,positive,share,share_low,share_high,larvae_per_kg,larvae_per_kg_low,larvae_per_kg_high"];
+    SURVEY.forEach((s) => {
+      const ci = AS.cp(s.x, s.n), m = s.form === "homogenised" ? null : AS.mpn(s.x, s.n, PORTION_KG);
+      lines.push([s.id, s.product, s.fish, s.proc, s.form, s.area, s.place, s.n, s.x, f(s.x / s.n), f(ci[0]), f(ci[1]), m ? f(m.est) : "", m ? f(m.lo) : "", m ? f(m.hi) : ""].map(q).join(","));
+    });
+    return lines.join("\n") + "\n";
+  }
+  function initSurvey() {
+    const ci = AS.cp(TOTAL.x, TOTAL.n), smoked = refOf("proc:Smoked");
+    $("sv-big").innerHTML = `<div><b>${TOTAL.n}</b><span>products tested</span></div><div class="acc"><b>${TOTAL.x}</b><span>with <i>A. simplex</i> proteins</span></div>` +
+      `<div><b>${pc(TOTAL.x / TOTAL.n, 1)}%</b><span>exact 95% interval ${pc(ci[0], 1)} to ${pc(ci[1], 1)}</span></div>`;
+    $("sv-smoked").textContent = `Smoked fish account for ${smoked.x} of the ${TOTAL.x} positive products.`;
+    segmented("sv-group", (v) => {
+      sv.group = v;
+      const b = $("sv-measure").querySelector('[data-v="mpn"]');
+      b.disabled = v !== "product";
+      if (b.disabled && sv.measure === "mpn") { sv.measure = "share"; $("sv-measure").querySelectorAll("button").forEach((q) => q.setAttribute("aria-pressed", q.dataset.v === "share")); }
+      renderSurvey(true);
+    });
+    segmented("sv-measure", (v) => { sv.measure = v; renderSurvey(true); });
+    segmented("sv-order", (v) => { sv.order = v; renderSurvey(true); });
+    bindRows($("sv-chart"), svTip);
+    $("sv-copy").addEventListener("click", () => copyText(svCSV(), $("sv-msg")));
+    renderSurvey(false);
+    svTable();
+  }
+
+  /* ---------- line chart for the planner ---------- */
+  function niceTicks(a, b, want) {
+    const raw = (b - a) / want, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw) || mag;
+    const out = [];
+    for (let t = Math.ceil(a / step) * step; t <= b + 1e-9; t += step) out.push(Math.round(t * 1e6) / 1e6);
+    return out;
+  }
+  function lineChart(host, o) {
+    const W = Math.max(280, Math.floor(host.clientWidth)), H = 280, m = { l: 44, r: 20, t: 30, b: 42 };
+    const xa = o.xs[0], xb = o.xs[o.xs.length - 1];
+    const X = (v) => m.l + (v - xa) / (xb - xa || 1) * (W - m.l - m.r), Y = (v) => H - m.b - v / o.yMax * (H - m.t - m.b);
+    const xt = niceTicks(xa, xb, W < 480 ? 4 : 7).filter((t) => t >= xa);
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(o.aria)}">`;
+    s += `<text x="${m.l - 36}" y="14">${esc(o.yTitle)}</text>`;
+    o.yTicks.forEach((t) => { s += `<line class="${t === 0 ? "base" : "g"}" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${o.yFmt(t)}</text>`; });
+    xt.forEach((t) => { s += `<line class="base" x1="${X(t)}" x2="${X(t)}" y1="${H - m.b}" y2="${H - m.b + 5}"/><text x="${X(t)}" y="${H - m.b + 19}" text-anchor="middle">${int(t)}</text>`; });
+    s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">${esc(o.xTitle)}</text>`;
+    const pts = o.xs.map((x, i) => `${X(x).toFixed(1)},${Y(Math.min(o.ys[i], o.yMax)).toFixed(1)}`);
+    s += `<path class="wash" d="M${X(xa).toFixed(1)},${Y(0)} L${pts.join(" L")} L${X(xb).toFixed(1)},${Y(0)} Z"/><polyline class="ln" points="${pts.join(" ")}"/>`;
+    if (o.target) s += `<line class="tg" x1="${m.l}" x2="${W - m.r}" y1="${Y(o.target.y)}" y2="${Y(o.target.y)}"/><text class="lab" x="${W - m.r}" y="${Y(o.target.y) + (o.target.below ? 16 : -7)}" text-anchor="end">${esc(o.target.label)}</text>`;
+    if (o.mark && o.mark.x >= xa && o.mark.x <= xb) {
+      const mx = X(o.mark.x), my = Y(Math.min(o.mark.y, o.yMax));
+      s += `<line class="drop" x1="${mx}" x2="${mx}" y1="${my}" y2="${H - m.b}"/><circle class="mk" cx="${mx}" cy="${my}" r="5.5"/>` +
+        `<text class="lab" x="${mx + 10}" y="${my + (o.mark.up ? -10 : 19)}">${esc(o.mark.label)}</text>`;
+    }
+    s += `<g class="hov" visibility="hidden"><line class="cross" y1="${m.t}" y2="${H - m.b}"/><circle class="mk" r="4.5"/></g>`;
+    s += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+    host.innerHTML = s;
+    const svg = host.firstChild, hov = svg.querySelector(".hov"), line = hov.querySelector("line"), dot = hov.querySelector("circle");
+    const move = (e) => {
+      const b = svg.getBoundingClientRect(), px = (e.clientX - b.left) * (W / b.width), xv = xa + (px - m.l) / (W - m.l - m.r) * (xb - xa);
+      if (px < m.l - 4 || px > W - m.r + 4) return leave();
+      let i = 0, best = Infinity;
+      o.xs.forEach((x, j) => { const dd = Math.abs(x - xv); if (dd < best) { best = dd; i = j; } });
+      const cx = X(o.xs[i]), cy = Y(Math.min(o.ys[i], o.yMax));
+      line.setAttribute("x1", cx); line.setAttribute("x2", cx); dot.setAttribute("cx", cx); dot.setAttribute("cy", cy);
+      hov.setAttribute("visibility", "visible");
+      showTip(o.tip(o.xs[i], o.ys[i]), e.clientX, e.clientY);
+    };
+    const leave = () => { hov.setAttribute("visibility", "hidden"); hideTip(); };
+    svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move); svg.addEventListener("pointerleave", leave);
+  }
+  const PCT_TICKS = [0, 0.25, 0.5, 0.75, 1];
+
+  /* ---------- plan a survey ---------- */
+  const pl = { goal: "detect" };
+  const val = (id) => { const v = parseFloat($(id).value); return isFinite(v) ? v : NaN; };
+  function need(id, lo, hi, name) {
+    const v = val(id);
+    if (!(v >= lo && v <= hi)) throw new Error(`${name}: enter a number from ${lo} to ${hi}.`);
+    return v;
+  }
+  function planFail(e) {
+    $("pl-big").innerHTML = ""; $("pl-fig").innerHTML = ""; $("pl-figh").textContent = ""; $("pl-extra").innerHTML = "";
+    $("pl-say").innerHTML = `<p class="warn">${esc(e.message)}</p>`;
+  }
+  function planDetect() {
+    const p = need("pl-p", 0.01, 100, "Share of contaminated units") / 100, mass = need("pl-mass", 1, 5000, "Portion tested") / 1000;
+    const se = need("pl-se", 1, 100, "Sensitivity") / 100, conf = need("pl-conf", 50, 99.9, "Confidence") / 100;
+    const n = AS.nDetect(p, se, conf), P = AS.pDetect(n, p, se), dens = AS.densityFromShare(p, mass);
+    $("pl-big").innerHTML = `<div class="acc"><b>${int(n)}</b><span>${n === 1 ? "unit" : "units"} to test</span></div><div><b>${int(plates(n))}</b><span>${plates(n) === 1 ? "plate" : "plates"} of the protocol</span></div>` +
+      `<div><b>${pc(P, 1)}%</b><span>chance of at least one positive</span></div>`;
+    $("pl-say").innerHTML = `<p class="ok">If ${n2(p)}% of the units are contaminated${isFinite(dens) ? ` (${fd(dens)} larvae per kg in ${Math.round(mass * 1000)} g portions)` : ""}, ${plur(n, "unit")} will include at least one positive in ${pc(P, 1)}% of surveys.</p>`;
+    const N = Math.max(12, Math.ceil(n * 2.4)), step = Math.ceil(N / 700), xs = [];
+    for (let k = 1; k <= N; k += step) xs.push(k);
+    if (!xs.includes(n)) { xs.push(n); xs.sort((a, b) => a - b); }
+    $("pl-figh").textContent = "Chance of finding at least one positive unit";
+    lineChart($("pl-fig"), { xs, ys: xs.map((k) => AS.pDetect(k, p, se)), yMax: 1, yTicks: PCT_TICKS, yFmt: (t) => Math.round(t * 100) + "%", yTitle: "Chance", xTitle: "Units tested",
+      target: { y: conf, label: `${n2(conf)}% wanted`, below: true }, mark: { x: n, y: P, label: plur(n, "unit") },
+      tip: (x, y) => `<b>${plur(x, "unit")}</b>${pc(y, 1)}% chance of at least one positive`, aria: `Chance of at least one positive unit against the number of units tested; ${n} units reach ${pc(P, 1)}%.` });
+    const ns = [...new Set([5, 10, 20, 30, 60, n])].sort((a, b) => a - b), ten = AS.shareUpperAllNegative(10, conf, se);
+    $("pl-extra").innerHTML = `<h3>If every unit tests negative</h3><div class="scroll"><table class="tight"><thead><tr><th class="n">Units tested, all negative</th><th class="n">Share of contaminated units is below</th><th class="n">Larvae per kg below</th></tr></thead><tbody>` +
+      ns.map((k) => { const u = AS.shareUpperAllNegative(k, conf, se), dk = AS.densityFromShare(u, mass); return `<tr${k === n ? ' class="pool"' : ""}><td class="n">${int(k)}</td><td class="n">${u >= 1 ? "no limit" : pc(u, 1) + "%"}</td><td class="n">${isFinite(dk) ? fd(dk) : "no limit"}</td></tr>`; }).join("") +
+      `</tbody></table></div><p class="note">One-sided limits at ${n2(conf)}% confidence and ${n2(se)}% sensitivity. The 2020 survey tested about ten units per product: ten negative units rule out only shares above ${pc(ten, 0)}%.</p>`;
+  }
+  function planEstimate() {
+    const p = need("pl-p", 0.01, 100, "Share of contaminated units") / 100, d = need("pl-hw", 2, 45, "Half-width") / 100;
+    const n = AS.nEstimate(p, d, 6000);
+    if (n === null) throw new Error("This precision needs more than 6000 units. Enter a wider interval.");
+    const got = AS.expHalfWidth(n, p);
+    $("pl-big").innerHTML = `<div class="acc"><b>${int(n)}</b><span>units to test</span></div><div><b>${int(plates(n))}</b><span>${plates(n) === 1 ? "plate" : "plates"} of the protocol</span></div>` +
+      `<div><b>±${(got * 100).toFixed(1)}</b><span>percentage points expected</span></div>`;
+    $("pl-say").innerHTML = `<p class="ok">With ${plur(n, "unit")} and a true share of ${n2(p)}%, the exact 95% interval is on average ${(got * 100).toFixed(1)} percentage points wide on each side.</p>`;
+    const top = Math.max(60, Math.ceil(n * 2.5)), xs = [];
+    for (let k = 4; k < top; k = Math.max(k + 1, Math.round(k * 1.13))) xs.push(k);
+    xs.push(top); if (!xs.includes(n)) { xs.push(n); xs.sort((a, b) => a - b); }
+    const ys = xs.map((k) => AS.expHalfWidth(k, p)), yMax = Math.ceil(Math.max(...ys) * 10) / 10;
+    $("pl-figh").textContent = "Expected half-width of the 95% interval";
+    lineChart($("pl-fig"), { xs, ys, yMax, yTicks: niceTicks(0, yMax, 4), yFmt: (t) => (t === 0 ? "0" : "±" + Math.round(t * 100)), yTitle: "Percentage points", xTitle: "Units tested",
+      target: { y: d, label: `±${n2(d)} wanted`, below: true }, mark: { x: n, y: got, label: plur(n, "unit"), up: true },
+      tip: (x, y) => `<b>${plur(x, "unit")}</b>interval about ±${(y * 100).toFixed(1)} percentage points`, aria: `Expected half-width of the interval against the number of units tested; ${n} units give ±${(got * 100).toFixed(1)} points.` });
+    const ns = [...new Set([Math.max(2, Math.round(n / 2)), n, n * 2])];
+    $("pl-extra").innerHTML = `<h3>What the result would look like</h3><div class="scroll"><table class="tight"><thead><tr><th class="n">Units tested</th><th class="n">Positive, if the share is ${n2(p)}%</th><th class="n">Exact 95% interval</th></tr></thead><tbody>` +
+      ns.map((k) => { const x = Math.round(k * p), ci = AS.cp(x, k); return `<tr${k === n ? ' class="pool"' : ""}><td class="n">${int(k)}</td><td class="n">${int(x)} (${pc(x / k, 1)}%)</td><td class="n">${pc(ci[0], 1)} to ${pc(ci[1], 1)}%</td></tr>`; }).join("") +
+      `</tbody></table></div><p class="note">The 2020 survey as a whole (${TOTAL.x} of ${TOTAL.n}) has an interval of ${AS.cp(TOTAL.x, TOTAL.n).map((v) => pc(v, 1)).join(" to ")}%; a single product with ten units has one of about ±${(AS.expHalfWidth(10, p) * 100).toFixed(0)} points.</p>`;
+  }
+  let cmpMemo = { key: "", r: null };
+  function planCompare() {
+    const ref = refOf($("pl-ref").value), p1 = need("pl-p1", 0, 100, "Share you expect") / 100, target = need("pl-pow", 50, 99, "Power") / 100, NMAX = 500;
+    const key = [ref.x, ref.n, p1, target].join("|");
+    if (cmpMemo.key !== key) cmpMemo = { key, r: AS.nCompare(ref.x, ref.n, p1, 0.05, target, NMAX) };
+    const r = cmpMemo.r, p0 = ref.x / ref.n, k0 = dec(ref.n);
+    const intro = `2020 result: ${esc(ref.name)}, ${ref.x} of ${ref.n} units positive (${pc(p0, k0)}%).`;
+    let N = NMAX, mark = null;
+    if (Math.abs(p1 - p0) < 1e-9) throw new Error("The share you expect equals the 2020 share, so there is no difference to show. Enter another share.");
+    if (!r.reachable) {
+      const best = r.curve.reduce((a, v, i) => (v > a[0] ? [v, i] : a), [0, 0]);
+      $("pl-big").innerHTML = `<div class="bad"><b>Cannot be shown</b><span>with any number of units</span></div><div><b>${pc(best[0], 0)}%</b><span>highest power, at ${plur(best[1], "unit")}</span></div>`;
+      $("pl-say").innerHTML = `<p class="warn">${intro} That result is by itself compatible with a share of ${n2(p1)}% (exact binomial test, p = ${fpv(r.limitP)}), so testing more units of your product cannot separate the two. Compare with a larger 2020 group, or expect a larger difference.</p>`;
+      N = Math.min(NMAX, Math.max(120, best[1] * 3));
+    } else if (r.n === null) {
+      $("pl-big").innerHTML = `<div class="bad"><b>More than ${NMAX} units</b><span>for ${n2(target)}% power</span></div><div><b>${pc(r.curve[NMAX], 0)}%</b><span>power with ${NMAX} units</span></div>`;
+      $("pl-say").innerHTML = `<p class="warn">${intro} A share of ${n2(p1)}% is too close to it for a survey of up to ${NMAX} units.</p>`;
+    } else {
+      const pw = r.curve[r.n];
+      $("pl-big").innerHTML = `<div class="acc"><b>${int(r.n)}</b><span>units to test</span></div><div><b>${int(plates(r.n))}</b><span>${plates(r.n) === 1 ? "plate" : "plates"} of the protocol</span></div><div><b>${pc(pw, 1)}%</b><span>power</span></div>`;
+      $("pl-say").innerHTML = `<p class="ok">${intro} If your product has ${n2(p1)}%, ${plur(r.n, "unit")} show the difference of ${Math.abs((p1 - p0) * 100).toFixed(0)} percentage points in ${pc(pw, 1)}% of surveys.</p>`;
+      N = Math.min(NMAX, Math.max(60, Math.ceil(r.n * 2.2))); mark = { x: r.n, y: pw, label: plur(r.n, "unit") };
+    }
+    const xs = Array.from({ length: N }, (_, i) => i + 1);
+    $("pl-figh").textContent = "Power to show the difference from the 2020 result";
+    lineChart($("pl-fig"), { xs, ys: xs.map((k) => r.curve[k]), yMax: 1, yTicks: PCT_TICKS, yFmt: (t) => Math.round(t * 100) + "%", yTitle: "Power", xTitle: "Units tested",
+      target: { y: target, label: `${n2(target)}% wanted` }, mark,
+      tip: (x, y) => `<b>${plur(x, "unit")}</b>power ${pc(y, 1)}%`, aria: `Power of Fisher's exact test against the number of units tested.` });
+    $("pl-extra").innerHTML = `<p class="note">Power is exact: the 2020 count is fixed and every possible count in your sample is weighed by its probability. The curve is toothed because counts are whole numbers.${r.reachable && r.n !== null ? " The number given is the smallest from which power stays at or above the target." : ""}</p>`;
+  }
+  function renderPlan() {
+    if ($("p-plan").hidden) return;
+    $("f-share").hidden = pl.goal === "compare";
+    $("f-detect").hidden = pl.goal !== "detect"; $("f-estimate").hidden = pl.goal !== "estimate"; $("f-compare").hidden = pl.goal !== "compare";
+    $("l-p").textContent = pl.goal === "estimate" ? "Share you expect, %" : "Share of contaminated units, %";
+    try { ({ detect: planDetect, estimate: planEstimate, compare: planCompare })[pl.goal](); } catch (e) { planFail(e); }
+  }
+  function initPlan() {
+    $("pl-fill").innerHTML = `<option value="">Own value</option>` + refOptions(false, true);
+    $("pl-fill").value = "id:14";
+    $("pl-ref").innerHTML = refOptions(false, false);
+    $("pl-ref").value = "proc:Smoked";
+    const densFromP = () => { const p = val("pl-p") / 100, m = val("pl-mass") / 1000, dn = AS.densityFromShare(p, m); $("pl-dens").value = isFinite(dn) && p > 0 ? +dn.toFixed(2) : ""; };
+    let timer = 0;
+    const later = () => { clearTimeout(timer); timer = setTimeout(renderPlan, 110); };
+    segmented("pl-goal", (v) => { pl.goal = v; renderPlan(); });
+    $("pl-fill").addEventListener("change", () => { const r = refOf($("pl-fill").value); if (r) { $("pl-p").value = +(100 * r.x / r.n).toFixed(1); densFromP(); } renderPlan(); });
+    $("pl-p").addEventListener("input", () => { $("pl-fill").value = ""; densFromP(); later(); });
+    $("pl-mass").addEventListener("input", () => { densFromP(); later(); });
+    $("pl-dens").addEventListener("input", () => {
+      const dn = val("pl-dens"), m = val("pl-mass") / 1000;
+      if (dn > 0 && m > 0) { $("pl-p").value = +(100 * AS.shareFromDensity(dn, m)).toFixed(2); $("pl-fill").value = ""; }
+      later();
+    });
+    ["pl-se", "pl-conf", "pl-hw", "pl-p1", "pl-pow"].forEach((id) => $(id).addEventListener("input", later));
+    $("pl-ref").addEventListener("change", renderPlan);
+    densFromP();
+  }
+
+  /* ---------- your results ---------- */
+  const EXAMPLE = "Smoked mackerel\t30\t21\nSmoked herring\t30\t14\nSmoked sprat\t40\t3\nSmoked salmon\t25\t0";
+  let rsMap = new Map(), rsOut = [];
+  function parseLines(text) {
+    const rows = [], errs = [];
+    text.split(/\r?\n/).forEach((raw, i) => {
+      const line = raw.trim(); if (!line) return;
+      const m = line.match(/^(.*?)[\s,;]*?(\d+)\s*[\s,;]\s*(\d+)\s*$/);
+      if (!m) { if (rows.length || /\d/.test(line)) errs.push(`Line ${i + 1}: expected a name and two whole numbers, tested and positive.`); return; }
+      const name = m[1].replace(/[\s,;]+$/, "").trim() || `Line ${i + 1}`, n = +m[2], x = +m[3];
+      if (n < 1) errs.push(`Line ${i + 1}: at least one unit must be tested.`);
+      else if (x > n) errs.push(`Line ${i + 1}: ${x} positive of ${n} tested is not possible. The order is tested, then positive.`);
+      else rows.push({ name, n, x });
+    });
+    return { rows, errs };
+  }
+  function rsTip(key) {
+    const r = rsMap.get(key); if (!r) return "";
+    const lines = [`${r.x} of ${r.n} units positive`, `Share ${shareCell(r).say}`];
+    if (r.cmp) lines.push(`Difference from 2020: ${r.cmp.diff}`, `Fisher's exact test p = ${fpv(r.cmp.p)}`);
+    return `<b>${esc(r.name)}</b>${lines.map(esc).join("<br>")}`;
+  }
+  function renderResults() {
+    if ($("p-results").hidden) return;
+    const text = $("rs-data").value, isExample = text.trim() === EXAMPLE, { rows, errs } = parseLines(text);
+    const ref = refOf($("rs-ref").value), mass = val("rs-mass") / 1000, fp = val("rs-fp") / 100, showMpn = $("rs-mpn").checked && mass > 0;
+    $("rs-hint").textContent = isExample ? "Example values, not real data. Paste your own lines to replace them." : "Separate with a tab, comma or semicolon; pasting from a spreadsheet works.";
+    $("rs-warn").innerHTML = errs.map((e) => `<p class="warn">${esc(e)}</p>`).join("") + (showMpn || !$("rs-mpn").checked ? "" : `<p class="warn">Portion tested: enter the mass in grams.</p>`);
+    const host = $("rs-chart");
+    if (!rows.length) { $("rs-big").innerHTML = ""; host.innerHTML = ""; $("rs-table").innerHTML = ""; $("rs-legend").innerHTML = ""; $("rs-th").hidden = true; $("rs-note").textContent = "Enter at least one line."; rsOut = []; return; }
+    $("rs-th").hidden = false;
+    const cmp = (r) => {
+      if (!ref) return null;
+      const d = r.x / r.n - ref.x / ref.n, ci = AS.newcombe(r.x, r.n, ref.x, ref.n);
+      return { d, ci, p: AS.fisher(r.x, r.n - r.x, ref.x, ref.n - ref.x), diff: `${sp(d)} points (95% interval ${sp(ci[0])} to ${sp(ci[1])})`, short: `${sp(d)} (${sp(ci[0])} to ${sp(ci[1])})` };
+    };
+    rows.forEach((r, i) => { r.key = "r" + i; r.cmp = cmp(r); r.tail = r.x > 0 && fp > 0 ? AS.binomTailGE(r.x, r.n, fp) : null; r.units = r.n <= 60 ? Array.from({ length: r.n }, (_, j) => ({ id: i + "-" + j, on: j < r.x })) : []; });
+    if (ref) { const adj = AS.holm(rows.map((r) => r.cmp.p)); rows.forEach((r, i) => { r.cmp.adj = adj[i]; }); }
+    const tot = rows.reduce((a, r) => ({ n: a.n + r.n, x: a.x + r.x }), { n: 0, x: 0 });
+    const pool = { key: "pool", name: "All your lines together", n: tot.n, x: tot.x, cls: "pool", units: [] }; pool.cmp = cmp(pool);
+    const refRow = ref ? { key: "ref", name: `2020: ${ref.name}`, n: ref.n, x: ref.x, cls: "ref", units: [] } : null;
+    const list = [...(refRow ? [refRow] : []), ...rows, ...(rows.length > 1 ? [pool] : [])];
+    const dots = rows.some((r) => r.units.length), o = { measure: "share", dots, compact: true, ref: ref ? ref.x / ref.n : null, nameHead: "Product" };
+    host.className = "uchart compact" + (dots ? "" : " nodots");
+    host.innerHTML = headHTML(o) + list.map((r) => rowHTML(r, o)).join("");
+    rsMap = new Map(list.map((r) => [r.key, r]));
+    const ci = AS.cp(tot.x, tot.n), k = dec(tot.n);
+    $("rs-big").innerHTML = `<div><b>${int(tot.n)}</b><span>units in ${plur(rows.length, "product")}</span></div><div class="acc"><b>${int(tot.x)}</b><span>positive</span></div>` +
+      `<div><b>${pc(tot.x / tot.n, k)}%</b><span>exact 95% interval ${pc(ci[0], k)} to ${pc(ci[1], k)}</span></div>`;
+    $("rs-legend").innerHTML = (dots ? `<span><i class="d on"></i>proteins detected</span><span><i class="d"></i>not detected</span>` : "") + `<span><i class="ln"></i>share with exact 95% interval</span>` +
+      (ref ? `<span><i class="rf"></i>2020: ${esc(ref.name)}, ${pc(ref.x / ref.n, dec(ref.n))}%</span>` : "") + `<span class="axnote">Lines run from 0 to 100%.</span>`;
+    /* table */
+    const head = ["Product", "Positive / tested", "Share, % (95% interval)"].concat(showMpn ? ["Larvae per kg (95% interval)"] : [], ref ? ["Difference, points (95% interval)", "Fisher p", "Holm p"] : [], ["Note"]);
+    rsOut = [head];
+    const tr = (r, cls) => {
+      const c = AS.cp(r.x, r.n), kk = dec(r.n), q = showMpn && r.key !== "pool" && r.key !== "ref" ? mpnParts(r.x, r.n, mass) : null, notes = [];
+      if (r.tail !== null && r.tail !== undefined && r.tail > 0.05) notes.push(`Could be false positives alone (chance ${fpv(r.tail)})`);
+      if (r.cmp && r.cmp.adj !== undefined && r.cmp.adj <= 0.05) notes.push(r.cmp.d > 0 ? "Higher than in 2020" : "Lower than in 2020");
+      const cells = [r.name, `${r.x} / ${r.n}`, `${pc(r.x / r.n, kk)} (${pc(c[0], kk)} to ${pc(c[1], kk)})`].concat(
+        showMpn ? [q ? q.b + (q.s ? ` (${q.s})` : "") : ""] : [],
+        ref ? (r.key === "ref" ? ["", "", ""] : [r.cmp.short, fpv(r.cmp.p), r.cmp.adj !== undefined ? fpv(r.cmp.adj) : ""]) : [], [notes.join("; ")]);
+      rsOut.push(cells);
+      const shown = cells.slice(0, -1);
+      return `<tr${cls ? ` class="${cls}"` : ""}>${shown.map((v, i) => `<td${i > 0 ? ' class="n"' : ""}>${esc(v)}${i === 0 && notes.length ? `<small>${esc(notes.join("; "))}</small>` : ""}</td>`).join("")}</tr>`;
+    };
+    $("rs-table").innerHTML = `<thead><tr>${head.slice(0, -1).map((h, i) => `<th${i > 0 ? ' class="n"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>` +
+      (refRow ? tr(refRow, "ref") : "") + rows.map((r) => tr(r)).join("") + (rows.length > 1 ? tr(pool, "pool") : "") + `</tbody>`;
+    $("rs-note").textContent = "Intervals of shares are exact (Clopper-Pearson)." + (ref ? " Differences have Newcombe intervals; p-values are from Fisher's exact test, two-sided, adjusted over your lines with Holm's method. The pooled line is not adjusted." : "") +
+      (fp > 0 ? ` A line is marked when its positives could arise from false positives alone at ${+(fp * 100).toFixed(3)}% per unit (chance above 5%).` : "") +
+      (showMpn ? " Larvae per kg follows the conditions under Method." : "");
+    $("rs-stamp").textContent = `Anisakis survey planner 1.0.0. Report of ${new Date().toISOString().slice(0, 10)}.` + (isExample ? " Example values, not real data." : "");
+  }
+  function initResults() {
+    $("rs-ref").innerHTML = refOptions(true, false);
+    $("rs-ref").value = "proc:Smoked";
+    $("rs-data").value = EXAMPLE;
+    let timer = 0;
+    const later = () => { clearTimeout(timer); timer = setTimeout(renderResults, 120); };
+    ["rs-data", "rs-mass", "rs-fp"].forEach((id) => $(id).addEventListener("input", later));
+    $("rs-ref").addEventListener("change", renderResults);
+    $("rs-mpn").addEventListener("change", renderResults);
+    $("rs-copy").addEventListener("click", () => copyText(rsOut.map((r) => r.join("\t")).join("\n") + "\n", $("rs-msg")));
+    $("rs-clear").addEventListener("click", () => { $("rs-data").value = ""; renderResults(); $("rs-data").focus(); });
+    if (TOP) { $("rs-print").hidden = false; $("rs-print").addEventListener("click", () => { try { window.print(); } catch (e) { /* printing not available */ } }); }
+    bindRows($("rs-chart"), rsTip);
+  }
+
+  /* ---------- sections ---------- */
+  const TABS = ["survey", "plan", "results", "method"];
+  function route() {
+    const h = location.hash.slice(1), name = TABS.includes(h) ? h : "survey";
+    TABS.forEach((t) => { $("p-" + t).hidden = t !== name; $("t-" + t).setAttribute("aria-selected", t === name); });
+    hideTip();
+    if (name === "plan") renderPlan();
+    if (name === "results") renderResults();
+  }
+  window.addEventListener("hashchange", route);
+  let rz = 0;
+  window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(renderPlan, 150); });
+
+  initSurvey(); initPlan(); initResults(); route();
+})();
+</script>
+</body>
+</html>

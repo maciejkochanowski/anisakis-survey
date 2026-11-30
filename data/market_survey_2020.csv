@@ -1,0 +1,30 @@
+id,product,fish,processing,form,fishing_area,processing_place,tested,positive
+1,Carcass of smoked mackerel,Mackerel,Smoked,pieces,North Sea,Poland,10,9
+2,Carcass of smoked Atlantic argentine,Atlantic argentine,Smoked,pieces,,,8,0
+3,Buckling,Herring,Smoked,pieces,,,9,9
+4,Carcass of smoked herring,Herring,Smoked,pieces,,,10,7
+5,Smoked black cod,Cod,Smoked,pieces,,,8,6
+6,Carcass of smoked hake,Hake,Smoked,pieces,,,10,8
+7,Surimi sticks,Surimi (fish not stated),Surimi,homogenised,,Lithuania,7,7
+8,Tuna paste,Tuna,Paste,homogenised,,Poland,9,0
+9,Mackerel paste,Mackerel,Paste,homogenised,,Poland,5,0
+10,Mackerel paste,Mackerel,Paste,homogenised,,Sweden,5,0
+11,Herring fillets a'la matjas,Herring,Marinated or salted,pieces,"Northeast Atlantic, North Sea, or Norwegian Sea",Poland,10,8
+12,Canned cod liver in own fat,Cod,Canned,pieces,Atlantic,Norway,8,8
+13,Canned grilled mackerel fillets with extra virgin olive oil,Mackerel,Canned,pieces,Northeast Atlantic or Middle East Atlantic,Poland,9,3
+14,Canned mackerel fillets in oil,Mackerel,Canned,pieces,Northeast Atlantic or Middle East Atlantic,Poland,10,3
+15,Canned mackerel fillets in tomato sauce,Mackerel,Canned,pieces,Northeast Atlantic,Poland,10,4
+16,Canned sardines in own sauce,Sardine,Canned,pieces,Baltic Sea,Poland,10,0
+17,Canned sprats in tomato sauce,Sprat,Canned,pieces,Northwest Atlantic,Poland,10,0
+18,Canned tuna chunks in gravy,Tuna,Canned,pieces,Pacific,Poland,8,0
+19,Canned spicy mackerel salad,Mackerel,Canned,pieces,Northeast Atlantic,Poland,10,0
+20,"Canned minced sprat with rice, vegetable paste, and spices",Sprat,Canned,homogenised,Baltic Sea,Poland,10,0
+21,Canned sprat in oil,Sprat,Canned,pieces,Baltic Sea,Poland,9,0
+22,Fried pieces of Atlantic argentine in letscho,Atlantic argentine,Fried or cooked,pieces,,Poland,8,0
+23,Canned Squid in garlic sauce with sunflower,Squid,Canned,pieces,,Spain,10,0
+24,Canned tuna with vegetables,Tuna,Canned,pieces,Pacific,Poland,10,0
+25,Pieces of fried cod in vegetable and tomato sauce,Cod,Fried or cooked,pieces,,Poland,10,0
+26,Cooked mackerel fillets in aspic,Mackerel,Fried or cooked,pieces,,Poland,10,0
+27,Anchovies in sunflower oil,Anchovy,Canned,pieces,,Morocco,6,0
+28,Filets of marinated herring with tomato paste,Herring,Marinated or salted,pieces,Baltic Sea,Poland,10,0
+29,Herring fillets in cream sauce,Herring,Marinated or salted,pieces,Skagerrak and Kattegat or North Sea,Poland,10,0

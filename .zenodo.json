@@ -1,0 +1,22 @@
+{
+  "title": "Anisakis survey planner: the 2020 market survey of Anisakis simplex proteins in seafood, unit by unit, with survey planning",
+  "version": "1.0.0",
+  "upload_type": "software",
+  "description": "<p>A web page that shows the market survey of Kochanowski et al. (2020), in which 259 seafood products from Polish markets were tested for <i>Anisakis simplex</i> proteins with a chemiluminescent sandwich ELISA, unit by unit, with exact 95% intervals and, for products in which larvae stay whole, larval densities by the most probable number principle.</p><p>It plans new surveys (units needed to find a contaminated product, to measure its share of positive units with a set precision, or to show a difference from a 2020 result with a set power, by exact calculation) and compares a laboratory's own results with the 2020 survey (Fisher's exact test with Holm's adjustment, Newcombe intervals, a false-positive check, a printable report).</p><p>Included: the page (index.html, online at https://maciejkochanowski.github.io/anisakis-survey/), Table 3 of the paper as a CSV file, and independent checks of every computed number against scipy and statsmodels.</p>",
+  "creators": [
+    {
+      "name": "Kochanowski, Maciej",
+      "affiliation": "Department of Bacteriology and Bacterial Animal Diseases, National Veterinary Research Institute, 57 Partyzantów Avenue, 24-100 Puławy, Poland",
+      "orcid": "0000-0002-9982-3028"
+    }
+  ],
+  "license": "mit-license",
+  "keywords": ["Anisakis simplex", "food allergens", "seafood", "fish products", "market survey", "sample size", "most probable number", "ELISA", "food safety"],
+  "related_identifiers": [
+    {"identifier": "10.3390/pathogens9100777", "relation": "isSupplementTo", "scheme": "doi", "resource_type": "publication-article"},
+    {"identifier": "10.5281/zenodo.24669285", "relation": "references", "scheme": "doi", "resource_type": "publication-other"},
+    {"identifier": "10.5281/zenodo.24666552", "relation": "references", "scheme": "doi", "resource_type": "software"},
+    {"identifier": "https://maciejkochanowski.github.io/anisakis-survey/", "relation": "isSupplementedBy", "scheme": "url"}
+  ],
+  "notes": "Funding of the original study: National Centre for Research and Development, Strategic Program BIOSTRATEG, grant BIOSTRATEG2/296211/4/NCBR/2016; National Veterinary Research Institute, Puławy, Poland, projects S/157 and S/261."
+}
