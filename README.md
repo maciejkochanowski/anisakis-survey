@@ -1,5 +1,7 @@
 # Anisakis survey planner
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24699848.svg)](https://doi.org/10.5281/zenodo.24699848)
+
 The market survey of Kochanowski et al. (2020), in which 259 seafood products were tested for *Anisakis simplex*
 proteins with a chemiluminescent sandwich ELISA, shown unit by unit, with tools to plan a survey of your own and to
 compare its results with the 2020 survey.
@@ -64,7 +66,9 @@ Kochanowski M, Różycki M, Dąbrowska J, Karamon J, Sroka J, Antolak E, Bełcik
 application of novel chemiluminescence immunoassays for highly sensitive detection of *Anisakis simplex* proteins in
 thermally processed seafood. *Pathogens* 9(10): 777. [doi:10.3390/pathogens9100777](https://doi.org/10.3390/pathogens9100777)
 
-Kochanowski M. Anisakis survey planner. Version 1.0.0. See [`CITATION.cff`](CITATION.cff).
+Kochanowski M. Anisakis survey planner: the 2020 market survey of *Anisakis simplex* proteins in seafood, unit by unit,
+with survey planning. Version 1.0.0. Zenodo. [doi:10.5281/zenodo.24699849](https://doi.org/10.5281/zenodo.24699849)
+(all versions: [doi:10.5281/zenodo.24699848](https://doi.org/10.5281/zenodo.24699848)).
 
 ## Licence
 
